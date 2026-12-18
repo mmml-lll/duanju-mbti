@@ -1,0 +1,94 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>重生之我的短剧风格 · 16 型人格短板测试</title>
+<meta name="description" content="24 道题测出你的短剧人格，再用 64 道题照出你的短板。">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="短板测试">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0e14'/%3E%3Cpath d='M16 7v12l7 6' stroke='%238f7dff' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='6' r='2.6' fill='%238f7dff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css?v=20261118d">
+</head>
+<body data-group="NT">
+
+<div class="bg" aria-hidden="true">
+  <span class="bg-a"></span>
+  <span class="bg-b"></span>
+  <span class="bg-grid"></span>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="#/" aria-label="回到首页">
+    <span class="brand-mark">短</span>
+    <span class="brand-txt">我的短剧风格<em>SHORTBOARD</em></span>
+  </a>
+
+  <div class="top-actions">
+    <button class="ghost" id="btn-resume" data-act="resume" hidden>继续上次</button>
+  </div>
+</header>
+
+<main id="app" class="wrap"></main>
+<noscript><p class="wrap" style="padding:40px 24px;color:#ffb4b4">这个页面需要开启 JavaScript 才能做题。</p></noscript>
+
+<footer class="foot wrap">
+  <p>16 型人格短板测试 · 仅供自我观察，不是诊断。</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/data-meta-a.js"></script>
+<script src="assets/data-meta-b.js"></script>
+<script src="assets/stages-meta.js"></script>
+<script src="assets/stages/intj.js"></script>
+<script src="assets/stages/intp.js"></script>
+<script src="assets/stages/entj.js"></script>
+<script src="assets/stages/entp.js"></script>
+<script src="assets/stages/infj.js"></script>
+<script src="assets/stages/infp.js"></script>
+<script src="assets/stages/enfj.js"></script>
+<script src="assets/stages/enfp.js"></script>
+<script src="assets/stages/istj.js"></script>
+<script src="assets/stages/isfj.js"></script>
+<script src="assets/stages/estj.js"></script>
+<script src="assets/stages/esfj.js"></script>
+<script src="assets/stages/istp.js"></script>
+<script src="assets/stages/isfp.js"></script>
+<script src="assets/stages/estp.js"></script>
+<script src="assets/stages/esfp.js"></script>
+<script src="assets/q-nt.js"></script>
+<script src="assets/q-nf.js"></script>
+<script src="assets/q-sj.js"></script>
+<script src="assets/q-sp.js"></script>
+<script src="assets/q-screen.js"></script>
+<script>
+/* 出错时别沉默：把错误显示在页面底部，方便直接截图反馈 */
+window.addEventListener('error', function (e) {
+  try {
+    var msg = e.message;
+    if (!msg && e.target && e.target.tagName) {
+      msg = '资源没加载出来：' + (e.target.src || e.target.href || e.target.tagName) +
+        '\n（是不是只拷了 index.html，没带上 assets 文件夹？）';
+    }
+    if (!msg) msg = '未知错误';
+    var old = document.getElementById('bootErr');
+    if (old) old.parentNode.removeChild(old);
+    var d = document.createElement('div');
+    d.id = 'bootErr';
+    d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;' +
+      'background:#fff1f5;color:#a3123c;border:1px solid #ffc2d1;border-radius:12px;' +
+      'padding:12px 16px;font:13px/1.6 system-ui,sans-serif;white-space:pre-wrap';
+    d.textContent = '页面出错了：' + msg + '\n把这段连同浏览器名称发给我，我马上修。';
+    document.body.appendChild(d);
+  } catch (err) {}
+}, true);
+</script>
+<script src="assets/app.js?v=20261118d"></script>
+</body>
+</html>
