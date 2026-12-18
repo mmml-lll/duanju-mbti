@@ -518,6 +518,47 @@
     return lines.join('\n');
   }
 
+  function posterPicture(src, alt, w, h, sizes) {
+    var sm = src.replace(/\.webp$/, '-sm.webp');
+    var md = src.replace(/\.webp$/, '-md.webp');
+    var jpg = src.replace(/\.webp$/, '-sm.jpg');
+    return '<picture>' +
+      '<source type="image/webp" srcset="' + sm + ' 800w, ' + md + ' 1200w, ' + src + ' 1600w" sizes="' + sizes + '">' +
+      '<img src="' + jpg + '" width="' + w + '" height="' + h + '" alt="' + alt + '" loading="eager" fetchpriority="high" decoding="async">' +
+      '</picture>';
+  }
+
+  function imageVariant(src, cssMax) {
+    var w = Math.max(0, Math.min(cssMax, (window.innerWidth || 1024) - 48));
+    var need = w * (window.devicePixelRatio || 1);
+    if (need > 1200) return src;
+    if (need > 800) return src.replace(/\.webp$/, '-md.webp');
+    return src.replace(/\.webp$/, '-sm.webp');
+  }
+
+  var preloaded = {};
+  function preloadImage(src) {
+    if (!src || preloaded[src]) return;
+    preloaded[src] = true;
+    var im = new Image();
+    im.decoding = 'async';
+    im.src = src;
+  }
+
+  function preloadFamilyGroups() {
+    if (preloaded.families) return;
+    preloaded.families = true;
+    var fams = window.CHAR_FAMILIES || {};
+    for (var k in fams) {
+      if (fams[k] && fams[k].group) preloadImage(imageVariant(fams[k].group, 780));
+    }
+  }
+
+  function preloadCharacter(code) {
+    var fc = window.charOfType ? window.charOfType(code) : null;
+    if (fc && fc.char) preloadImage(imageVariant(fc.char.img, 860));
+  }
+
   function viewResult() {
     var r = state.result;
     var t = TYPES[r.code];
@@ -563,7 +604,7 @@
 
     return '' +
       '<section class="view result">' +
-        (fc ? '<div class="poster"><img src="' + fc.char.img + '" alt="' + nm + '"></div>' : '') +
+        (fc ? '<div class="poster">' + posterPicture(fc.char.img, nm, 1600, 1200, '(max-width: 640px) 100vw, 860px') + '</div>' : '') +
         '<div class="result-hero">' +
           '<span class="kicker">你的角色' + (fc ? ' · ' + fc.family.name : '') + '</span>' +
           (fc ? '<h1 class="poster-name' + ncls + '">' + nm + '</h1>' : '') +
@@ -608,7 +649,7 @@
 
     return '' +
       '<section class="view sresult">' +
-        (fc ? '<div class="poster"><img src="' + fc.family.group + '" alt="' + fc.family.name + '"></div>' : '') +
+        (fc ? '<div class="poster">' + posterPicture(fc.family.group, fc.family.name, fc.family.w || 1600, fc.family.h || 1200, '(max-width: 640px) 100vw, 780px') + '</div>' : '') +
         '<span class="kicker">你的家族</span>' +
         (fc ? '<h1 class="poster-name">' + fc.family.name + '</h1>' : '') +
         '<div class="persona"><span class="persona-code">' + r.code + '</span><span class="persona-name">' + t.name + ' · ' + t.en + '</span></div>' +
@@ -781,6 +822,13 @@
     document.body.className += ' fam-' + fc.family.id;
   }
 
+  function resetScroll() {
+    window.scrollTo(0, 0);
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+    setTimeout(function () { window.scrollTo(0, 0); }, 60);
+  }
+
   function render() {
     window.scrollTo(0, 0);
 
@@ -797,6 +845,8 @@
       document.title = state.kind === 'quiz' ? ('答题 · ' + state.type) : '测试中 · 重生之我的短剧风格';
       app.innerHTML = viewRun();
       paintRun();
+      if (state.kind === 'screen') preloadFamilyGroups();
+      else preloadCharacter(state.type);
     } else if (state.view === 'result' && state.result) {
       setGroup(state.result.code);
       document.title = '《' + TYPES[state.result.code].drama + '》 · ' + state.result.code;
@@ -807,6 +857,7 @@
       document.title = '《' + TYPES[state.sresult.code].drama + '》 · ' + state.sresult.code;
       app.innerHTML = viewScreenResult();
       afterResult();
+      preloadCharacter(state.sresult.code);
     } else if (state.view === 'bank') {
       setGroup(state.bankType);
       app.innerHTML = viewBank();
@@ -828,6 +879,7 @@
     document.body.setAttribute('data-group', TYPES[g] ? TYPES[g].group : 'NT');
     syncNav();
     syncTheme();
+    resetScroll();
   }
 
   /* ---------------- 复制 ---------------- */
@@ -1265,6 +1317,13 @@
       route();
       refreshResumeButton();
     });
+    // 图片预热：首页空闲时先把 4 张家族合影的小图放进缓存；
+    // 有上次结果时，顺手把上次角色图也预热，点“查看上次报告”时直接出图。
+    setTimeout(function () {
+      preloadFamilyGroups();
+      var s = storeLoad();
+      if (s && s.done && s.result) preloadCharacter(s.type);
+    }, 1200);
   }
 
   init();
