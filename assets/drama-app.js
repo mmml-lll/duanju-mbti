@@ -9,6 +9,7 @@
   var FQ = D.familyQuestions;
   var CQ = D.charQuestions;
   var ESSAYS = D.essays;
+  var TINY = window.DRAMA_TINY || {};
   var FAMILY_ORDER = ['tanghulu', 'choupi', 'kuming', 'plastic'];
 
   var app = document.getElementById('app');
@@ -296,16 +297,19 @@
 
   /* ---------------- 图片 ---------------- */
 
-  function imageVariant(src, cssMax) {
-    var w = Math.max(0, Math.min(cssMax, (window.innerWidth || 1024) - 48));
-    var need = w * (window.devicePixelRatio || 1);
-    if (need > 1200) return src;
-    if (need > 800) return src.replace(/\.webp$/, '-md.webp');
+  function posterPreloadVariant(src) {
+    if ((window.innerWidth || 1024) <= 640) return xsSrc(src);
+    if ((window.devicePixelRatio || 1) >= 2) return src;
     return src.replace(/\.webp$/, '-sm.webp');
   }
 
   function xsSrc(src) { return src.replace(/\.webp$/, '-xs.webp'); }
   function xsJpg(src) { return src.replace(/\.webp$/, '-xs.jpg'); }
+
+  function tinyStyle(src) {
+    var t = TINY[src];
+    return t ? "background-image:url('" + t + "');background-size:cover;background-position:center;" : '';
+  }
 
   function preload(src) {
     if (!src || preloaded[src]) return;
@@ -320,7 +324,7 @@
       if (!Object.prototype.hasOwnProperty.call(FAMILIES, id)) continue;
       var f = FAMILIES[id];
       preload(xsSrc(f.group));
-      preload(imageVariant(f.group, 780));
+      if ((window.innerWidth || 1024) > 640) preload(posterPreloadVariant(f.group));
     }
   }
 
@@ -330,22 +334,22 @@
       var c = CHARS[ids[i]];
       if (!c) continue;
       preload(xsSrc(c.img));
-      preload(imageVariant(c.img, 860));
+      if ((window.innerWidth || 1024) > 640) preload(posterPreloadVariant(c.img));
     }
   }
 
   function posterPicture(src, alt, w, h, sizes) {
     var sm = src.replace(/\.webp$/, '-sm.webp');
-    var md = src.replace(/\.webp$/, '-md.webp');
-    var jpg = src.replace(/\.webp$/, '-sm.jpg');
+    var jpg = xsJpg(src);
     return '<picture>' +
-      '<source type="image/webp" srcset="' + sm + ' 800w, ' + md + ' 1200w, ' + src + ' 1600w" sizes="' + sizes + '">' +
+      '<source media="(max-width: 640px)" type="image/webp" srcset="' + xsSrc(src) + '">' +
+      '<source type="image/webp" srcset="' + sm + ' 800w, ' + src + ' 1600w" sizes="' + sizes + '">' +
       '<img src="' + jpg + '" width="' + w + '" height="' + h + '" alt="' + alt + '" loading="eager" fetchpriority="high" decoding="async">' +
       '</picture>';
   }
 
   function pickPicture(src) {
-    return '<picture>' +
+    return '<picture style="' + tinyStyle(src) + '">' +
       '<source type="image/webp" srcset="' + xsSrc(src) + '">' +
       '<img src="' + xsJpg(src) + '" alt="" loading="eager" decoding="async">' +
       '</picture>';
@@ -458,7 +462,7 @@
     var fam = FAMILIES[state.family];
     if (!fam) return viewHome();
     return '<section class="view sresult">' +
-      '<div class="poster">' + posterPicture(fam.group, fam.name, fam.w, fam.h, '(max-width: 640px) 100vw, 780px') + '</div>' +
+      '<div class="poster" style="' + tinyStyle(fam.group) + '">' + posterPicture(fam.group, fam.name, fam.w, fam.h, '780px') + '</div>' +
       '<span class="kicker">你的家族 · ' + esc(fam.tag) + '</span>' +
       '<h1 class="poster-name">' + esc(fam.name) + '</h1>' +
       '<p class="sresult-sub family-line">' + esc(fam.line) + '</p>' +
@@ -477,7 +481,7 @@
     var ncls = nm.length > 18 ? ' xlong' : (nm.length > 9 ? ' long' : '');
     var essay = ESSAYS[state.charId] || '';
     return '<section class="view result">' +
-      '<div class="poster">' + posterPicture(c.img, nm, 1600, 1200, '(max-width: 640px) 100vw, 860px') + '</div>' +
+      '<div class="poster" style="' + tinyStyle(c.img) + '">' + posterPicture(c.img, nm, 1600, 1200, '800px') + '</div>' +
       '<div class="result-hero">' +
         '<span class="kicker">你的角色 · ' + esc(fam.name) + '</span>' +
         '<h1 class="poster-name' + ncls + '">' + esc(nm) + '</h1>' +
