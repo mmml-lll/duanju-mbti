@@ -794,3 +794,36 @@ body.fam-plastic{
   .persona-name{font-size:12.5px}
 }
 .poster picture{display:block}
+
+/* ================= 短剧家族角色测试：图片选项 / 短板小作文 ================= */
+.pickgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px}
+.pick{
+  display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;
+  border:1px solid var(--line);border-radius:18px;background:#ffffff;
+  transition:border-color .16s, box-shadow .16s, transform .16s;
+}
+.pick:hover{border-color:var(--accent-line);box-shadow:0 16px 38px -28px rgba(21,49,105,.55);transform:translateY(-2px)}
+.pick:focus-visible{outline:3px solid var(--accent-line);outline-offset:2px}
+.pick picture{display:block;width:100%;aspect-ratio:4/3;overflow:hidden;background:#f3f7ff}
+.pick img{display:block;width:100%;height:100%;object-fit:cover}
+.pick-name{display:block;padding:10px 12px 6px;font-weight:700;font-size:14px;line-height:1.4;color:var(--ink)}
+.pick-name:last-child{padding-bottom:12px}
+.pick-tag{display:block;padding:0 12px 12px;font-size:11px;line-height:1.4;color:var(--accent);letter-spacing:.04em}
+.family-line{max-width:620px}
+.essay{max-width:860px;margin-left:auto;margin-right:auto}
+.essay p{font-size:16px;line-height:1.95;color:var(--ink-2)}
+.result .report-cta{max-width:860px;margin-left:auto;margin-right:auto}
+.result .report-cta .btn{min-width:190px}
+@media (max-width:640px){
+  .qcard{padding:24px 20px 20px}
+  .pickgrid{gap:10px;margin-top:18px}
+  .pick-name{font-size:13px;padding:9px 10px 5px}
+  .pick-tag{font-size:10.5px;padding:0 10px 10px}
+  .pick-name:last-child{padding-bottom:10px}
+  .essay p{font-size:15px}
+}
+
+/* 手机端保留品牌文字（页面没有旧版导航，不需要再隐藏） */
+@media (max-width:720px){
+  .brand-txt{display:flex}
+}
