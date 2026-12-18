@@ -4,22 +4,26 @@
     tanghulu: {
       id: 'tanghulu',
       name: '糖葫芦大家族',
-      group: 'assets/chars/family-tanghulu.webp'
+      group: 'assets/chars/family-tanghulu.webp',
+      w: 1600, h: 1200
     },
     choupi: {
       id: 'choupi',
       name: '臭屁家族',
-      group: 'assets/chars/family-choupi.webp'
+      group: 'assets/chars/family-choupi.webp',
+      w: 1600, h: 1200
     },
     kuming: {
       id: 'kuming',
       name: '苦命鸳鸯',
-      group: 'assets/chars/family-kuming.webp'
+      group: 'assets/chars/family-kuming.webp',
+      w: 1600, h: 900
     },
     plastic: {
       id: 'plastic',
       name: '塑料姐妹',
-      group: 'assets/chars/family-plastic.webp'
+      group: 'assets/chars/family-plastic.webp',
+      w: 1600, h: 900
     }
   };
 
