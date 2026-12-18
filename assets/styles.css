@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    短板测试 · 视觉系统
    ============================================================ */
 
@@ -827,3 +827,14 @@ body.fam-plastic{
 @media (max-width:720px){
   .brand-txt{display:flex}
 }
+
+/* 主页：顶部大图 + 新标题 */
+.home.home-image{justify-content:flex-start;min-height:auto;padding-top:26px}
+.home-image .home-poster{width:100%;max-width:720px;margin:0 auto 24px}
+.home-image .home-hero{max-width:780px;margin:0 auto}
+@media (max-width:640px){
+  .home.home-image{padding-top:18px}
+  .home-image .home-poster{margin-bottom:18px}
+}
+
+.home-image h1{font-size:clamp(40px,6vw,68px);line-height:1.08}
