@@ -1,7 +1,7 @@
 {
-  "name": "短板测试 · SHORTBOARD",
-  "short_name": "短板测试",
-  "description": "16 型人格 × 64 道短板题 × 96 份深度报告",
+  "name": "重生之我的短剧风格",
+  "short_name": "短剧风格",
+  "description": "16 道搞怪题认家族，12 道题认角色，最后看你的短板小作文。",
   "lang": "zh-CN",
   "start_url": "./index.html",
   "scope": "./",
