@@ -557,13 +557,18 @@
         '</div>';
     }).join('');
 
+    var fc = window.charOfType ? window.charOfType(r.code) : null;
+    var nm = fc ? (fc.char.full || fc.char.name) : '';
+    var ncls = nm.length > 18 ? ' xlong' : (nm.length > 9 ? ' long' : '');
+
     return '' +
       '<section class="view result">' +
+        (fc ? '<div class="poster"><img src="' + fc.char.img + '" alt="' + nm + '"></div>' : '') +
         '<div class="result-hero">' +
-          '<span class="kicker">你的短剧人格</span>' +
-          '<div class="hero-code">' + r.code + '</div>' +
-          '<h1 class="hero-drama">《' + t.drama + '》</h1>' +
-          '<div class="hero-name">' + r.name + ' · ' + r.en + '</div>' +
+          '<span class="kicker">你的角色' + (fc ? ' · ' + fc.family.name : '') + '</span>' +
+          (fc ? '<h1 class="poster-name' + ncls + '">' + nm + '</h1>' : '') +
+          '<div class="persona"><span class="persona-code">' + r.code + '</span><span class="persona-name">' + r.name + ' · ' + r.en + '</span></div>' +
+          '<h2 class="hero-drama">《' + t.drama + '》</h2>' +
           '<div class="hero-score"><b>' + r.overall + '</b> / 100 短板暴露度 · ' + r.label + '</div>' +
         '</div>' +
         '<p class="result-msg">' + msg + '</p>' +
@@ -599,13 +604,16 @@
         '</div>';
     }).join('');
 
+    var fc = window.charOfType ? window.charOfType(r.code) : null;
+
     return '' +
       '<section class="view sresult">' +
-        '<span class="kicker">你的短剧人格</span>' +
-        '<div class="sresult-code">' + r.code + '</div>' +
-        '<h1 class="sresult-drama">《' + t.drama + '》</h1>' +
-        '<div class="sresult-name">' + t.name + ' · ' + t.en + '</div>' +
-        '<p class="sresult-sub">24 道题只够定人格。下面 64 道才是正片 —— 每一道都在问你这个类型会在哪里翻车。</p>' +
+        (fc ? '<div class="poster"><img src="' + fc.family.group + '" alt="' + fc.family.name + '"></div>' : '') +
+        '<span class="kicker">你的家族</span>' +
+        (fc ? '<h1 class="poster-name">' + fc.family.name + '</h1>' : '') +
+        '<div class="persona"><span class="persona-code">' + r.code + '</span><span class="persona-name">' + t.name + ' · ' + t.en + '</span></div>' +
+        '<h2 class="sresult-drama">《' + t.drama + '》</h2>' +
+        '<p class="sresult-sub">24 道题只够认出你的家族 —— 下面 64 道，才会揭晓你在家族里的角色。</p>' +
         '<div class="dims">' + dimRows + '</div>' +
         '<div class="actions">' +
           '<button class="btn primary big" data-act="start" data-type="' + r.code + '">继续 · 64 道短板题 <span class="arrow">→</span></button>' +
@@ -762,6 +770,17 @@
     }
   }
 
+  function syncTheme() {
+    var code = null;
+    if (state.view === 'sresult' && state.sresult) code = state.sresult.code;
+    else if (state.view === 'result' && state.result) code = state.result.code;
+    else if (state.view === 'doc') code = state.docCode;
+    else if (state.view === 'lib') code = state.libType;
+    var fc = (code && window.charOfType) ? window.charOfType(code) : null;
+    if (!fc) return;
+    document.body.className += ' fam-' + fc.family.id;
+  }
+
   function render() {
     window.scrollTo(0, 0);
 
@@ -808,6 +827,7 @@
       : state.type;
     document.body.setAttribute('data-group', TYPES[g] ? TYPES[g].group : 'NT');
     syncNav();
+    syncTheme();
   }
 
   /* ---------------- 复制 ---------------- */
