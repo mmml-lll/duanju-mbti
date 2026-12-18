@@ -669,6 +669,145 @@ body{background:var(--bg);color:var(--ink)}
 .notebox{background:#f7faff;border-color:var(--line-2);color:var(--ink-2)}
 ::selection{background:rgba(255,92,138,.25)}
 
+/* ================= 三大家族场景 ================= */
+.scene{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-color:#ffffff;background-repeat:no-repeat;
+  background-position:center 28%;background-size:cover;
+  opacity:0;transition:opacity .5s ease;
+}
+.scene.on{opacity:1}
+.scene::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.22) 45%,rgba(255,255,255,.62) 100%);
+}
+.scene.soft{opacity:.26}
+.scene.soft::after{background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.86) 100%)}
+
+.sresult-fam{
+  display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 15px;
+  border-radius:999px;background:rgba(255,255,255,.56);border:1px solid var(--line-2);
+  font-size:13.5px;color:var(--ink-2);letter-spacing:.02em;
+}
+.sresult-fam b{color:var(--accent);font-weight:700}
+.hero-char{
+  display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;
+  padding:8px 15px;border-radius:999px;background:rgba(255,255,255,.60);
+  border:1px solid var(--line-2);font-size:13.5px;color:var(--ink-2);
+}
+.hero-char b{color:var(--accent);font-weight:700}
+.hero-char span{font-size:12px;color:var(--ink-3)}
+
+/* 玻璃卡片：图片透出来，字照样读得清 */
+body.has-scene .view.sresult{
+  margin:38px auto 0;padding:44px 44px 34px;max-width:780px;
+  background:rgba(255,255,255,.70);border:1px solid rgba(255,255,255,.82);
+  border-radius:26px;box-shadow:0 30px 90px -50px rgba(21,49,105,.45);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+body.has-scene .result{padding-top:38px}
+body.has-scene .result-hero{
+  padding:34px 34px 26px;
+  background:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.82);
+  border-radius:26px;box-shadow:0 30px 90px -50px rgba(21,49,105,.45);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+body.has-scene .panel,
+body.has-scene .themes-detail{
+  background:rgba(255,255,255,.78);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+body.has-scene .tcard{background:rgba(255,255,255,.52)}
+body.has-scene .result-msg{
+  max-width:660px;padding:12px 16px;border-radius:14px;
+  background:rgba(255,255,255,.58);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+body.has-scene .foot{
+  background:rgba(255,255,255,.62);border-radius:22px 22px 0 0;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+body.scene-doc .scene{opacity:.26}
+
+/* 家族配色：白底与蓝字不动，主按钮/强调色跟着家族走 */
+body.fam-tanghulu{
+  --accent:#e95677;--accent-soft:rgba(233,86,119,.12);--accent-line:rgba(233,86,119,.42);
+  --pink:#e95677;--pink-soft:rgba(233,86,119,.12);--pink-line:rgba(233,86,119,.45);
+}
+body.fam-choupi{
+  --accent:#7f8f3f;--accent-soft:rgba(127,143,63,.12);--accent-line:rgba(127,143,63,.40);
+  --pink:#6f8130;--pink-soft:rgba(111,129,48,.12);--pink-line:rgba(111,129,48,.42);
+}
+body.fam-kuming{
+  --accent:#4f73ab;--accent-soft:rgba(79,115,171,.12);--accent-line:rgba(79,115,171,.40);
+  --pink:#8a5c36;--pink-soft:rgba(138,92,54,.12);--pink-line:rgba(138,92,54,.42);
+}
+body.fam-tanghulu .hero-code,
+body.fam-tanghulu .sresult-code{background:linear-gradient(120deg,#6d1c31 6%,#e95677 94%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+body.fam-choupi .hero-code,
+body.fam-choupi .sresult-code{background:linear-gradient(120deg,#3a4516 6%,#8a9a3a 94%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+body.fam-kuming .hero-code,
+body.fam-kuming .sresult-code{background:linear-gradient(120deg,#1b3b6e 6%,#4f73ab 94%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+
+@media (max-width:640px){
+  .scene{background-position:center 20%}
+  body.has-scene .view.sresult{margin-top:24px;padding:30px 22px 26px;border-radius:22px}
+  body.has-scene .result{padding-top:26px}
+  body.has-scene .result-hero{padding:26px 22px 22px;border-radius:22px}
+  .sresult-fam,.hero-char{font-size:12.5px}
+  body.has-scene .foot{border-radius:18px 18px 0 0}
+}
+.hero-char-full{margin-top:9px;max-width:620px;font-size:12.5px;line-height:1.6;color:var(--ink-3);letter-spacing:.01em}
+
+/* ================= 图片主体版（顶部大图 + 名字主体） ================= */
+.sresult{padding:26px 0 0}
+.result{padding:26px 0 0}
+.poster{
+  display:block;margin:0 0 26px;border-radius:24px;overflow:hidden;
+  background:#ffffff;border:1px solid var(--line);
+  box-shadow:0 30px 80px -50px rgba(21,49,105,.45);
+}
+.result .poster{max-width:860px;margin-left:auto;margin-right:auto}
+.poster img{display:block;width:100%;height:auto}
+.result .result-hero{max-width:860px;margin:0 auto 8px}
+
+.poster-name{
+  margin:8px 0 0;font-family:var(--serif);font-weight:700;
+  font-size:clamp(52px,9vw,112px);line-height:1.04;letter-spacing:.01em;
+  background:linear-gradient(120deg,#12306e 6%,#2f6fed 94%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+}
+.poster-name.long{font-size:clamp(38px,5.6vw,70px);line-height:1.16}
+.poster-name.xlong{font-size:clamp(26px,3.3vw,44px);line-height:1.38;letter-spacing:0}
+
+.persona{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 14px;margin-top:14px}
+.persona-code{
+  font-family:var(--serif);font-size:clamp(22px,2.8vw,38px);line-height:1;
+  letter-spacing:.06em;font-weight:700;color:var(--ink);
+}
+.persona-name{font-size:14px;letter-spacing:.08em;color:var(--ink-2)}
+
+body.fam-tanghulu .poster-name{background-image:linear-gradient(120deg,#6d1c31 6%,#e95677 94%)}
+body.fam-choupi .poster-name{background-image:linear-gradient(120deg,#3a4516 6%,#8a9a3a 94%)}
+body.fam-kuming .poster-name{background-image:linear-gradient(120deg,#1b3b6e 6%,#4f73ab 94%)}
+body.fam-plastic .poster-name{background-image:linear-gradient(120deg,#7a1c15 0%,#c8452f 58%,#d3a14a 100%)}
+body.fam-plastic{
+  --accent:#c8452f;--accent-soft:rgba(200,69,47,.12);--accent-line:rgba(200,69,47,.42);
+  --pink:#c8452f;--pink-soft:rgba(200,69,47,.12);--pink-line:rgba(200,69,47,.45);
+}
+
+@media (max-width:640px){
+  .sresult{padding:20px 0 0}
+  .result{padding:20px 0 0}
+  .poster,.result .poster{border-radius:18px;margin-bottom:18px}
+  .result .result-hero{max-width:none}
+  .poster-name{font-size:clamp(42px,11vw,64px)}
+  .poster-name.long{font-size:clamp(30px,7.6vw,48px)}
+  .poster-name.xlong{font-size:clamp(21px,5vw,30px);line-height:1.35}
+  .persona-code{font-size:clamp(20px,5.4vw,28px)}
+  .persona-name{font-size:12.5px}
+}
+
 </style>
 </head>
 <body data-group="NT">
@@ -4301,7 +4440,92 @@ window.addEventListener('error', function (e) {
 }, true);
 </script>
 <script>
-/* assets/app.js?v=20261118d */
+/* assets/chars.js?v=20261218a */
+/* 四大家族 & 单人角色；TYPE_CHAR 是固定映射（全局一致） */
+(function () {
+  var FAMILIES = {
+    tanghulu: {
+      id: 'tanghulu',
+      name: '糖葫芦大家族',
+      group: 'assets/chars/family-tanghulu.webp'
+    },
+    choupi: {
+      id: 'choupi',
+      name: '臭屁家族',
+      group: 'assets/chars/family-choupi.webp'
+    },
+    kuming: {
+      id: 'kuming',
+      name: '苦命鸳鸯',
+      group: 'assets/chars/family-kuming.webp'
+    },
+    plastic: {
+      id: 'plastic',
+      name: '塑料姐妹',
+      group: 'assets/chars/family-plastic.webp'
+    }
+  };
+
+  var CHARS = {
+    'tanghulu-1': { family: 'tanghulu', name: '迪拜巧克力', full: '迪拜巧克力脆皮山楂干噎酸奶麻糍榛子无花果糖葫芦', img: 'assets/chars/tanghulu-1-dubai.webp' },
+    'tanghulu-2': { family: 'tanghulu', name: '开心果', full: '开心果冷萃麻薯雪糯米山楂厚奶皮子菠萝蜜糖葫芦', img: 'assets/chars/tanghulu-2-pistachio.webp' },
+    'tanghulu-3': { family: 'tanghulu', name: '可可百力', full: '可可百力巧克力梦龙冷萃酸奶扁山楂麦丽素曲奇泰椒酸甜苦辣咸邪修万圣节版果缤纷炫彩糖葫芦', img: 'assets/chars/tanghulu-3-coco.webp' },
+    'tanghulu-4': { family: 'tanghulu', name: '草莓干', full: '草莓干椰酸奶芋泥奶酪晴王青提蓝莓黄油薄脆糖葫芦', img: 'assets/chars/tanghulu-4-strawberry.webp' },
+    'tanghulu-5': { family: 'tanghulu', name: '榴莲山竹', full: '榴莲山竹车厘子草莓菠萝芒果树莓蓝莓干椰酸奶石榴柚子杨枝甘露奶皮子黄油薄脆糖葫芦', img: 'assets/chars/tanghulu-5-durian.webp' },
+    'tanghulu-6': { family: 'tanghulu', name: '杨枝甘露', full: '杨枝甘露冷萃酸奶雪糯米麻糍扁山楂黄油薄脆糖葫芦', img: 'assets/chars/tanghulu-6-yangzhi.webp' },
+
+    'choupi-1': { family: 'choupi', name: '榴莲屁', full: '榴莲屁', img: 'assets/chars/choupi-1-durian.webp' },
+    'choupi-2': { family: 'choupi', name: '臭鸡蛋屁', full: '臭鸡蛋屁', img: 'assets/chars/choupi-2-egg.webp' },
+    'choupi-3': { family: 'choupi', name: '黄豆屁', full: '黄豆屁', img: 'assets/chars/choupi-3-bean.webp' },
+    'choupi-4': { family: 'choupi', name: '臭豆腐屁', full: '臭豆腐屁', img: 'assets/chars/choupi-4-tofu.webp' },
+    'choupi-5': { family: 'choupi', name: '奶油屁', full: '奶油屁', img: 'assets/chars/choupi-5-cream.webp' },
+    'choupi-6': { family: 'choupi', name: '大蒜屁', full: '大蒜屁', img: 'assets/chars/choupi-6-garlic.webp' },
+
+    'kuming-1': { family: 'kuming', name: '陶瓷筷', full: '陶瓷筷', img: 'assets/chars/kuming-1-ceramic.webp' },
+    'kuming-2': { family: 'kuming', name: '木筷子', full: '木筷子', img: 'assets/chars/kuming-2-wood.webp' },
+
+    'plastic-1': { family: 'plastic', name: '红天灯', full: '红天灯', img: 'assets/chars/plastic-1-red.webp' },
+    'plastic-2': { family: 'plastic', name: '金天灯', full: '金天灯', img: 'assets/chars/plastic-2-gold.webp' }
+  };
+
+  /* 固定映射：16 型 → 角色 id（6 / 6 / 2 / 2），由一次随机洗牌得到后永不变 */
+  var TYPE_CHAR = {
+    ESTP: 'tanghulu-1',
+    ENFJ: 'tanghulu-2',
+    ENFP: 'tanghulu-3',
+    INFP: 'tanghulu-4',
+    ISFP: 'tanghulu-5',
+    ENTJ: 'tanghulu-6',
+
+    ISTP: 'choupi-1',
+    ISTJ: 'choupi-2',
+    ESFJ: 'choupi-3',
+    ENTP: 'choupi-4',
+    INTJ: 'choupi-5',
+    ESFP: 'choupi-6',
+
+    ISFJ: 'kuming-1',
+    ESTJ: 'kuming-2',
+
+    INFJ: 'plastic-1',
+    INTP: 'plastic-2'
+  };
+
+  window.CHAR_FAMILIES = FAMILIES;
+  window.CHARS = CHARS;
+  window.TYPE_CHAR = TYPE_CHAR;
+  window.charOfType = function (code) {
+    var id = TYPE_CHAR[code];
+    var c = id && CHARS[id];
+    if (!c) return null;
+    var f = FAMILIES[c.family];
+    return { id: id, char: c, family: f };
+  };
+})();
+
+</script>
+<script>
+/* assets/app.js?v=20261218a */
 /* ============================================================
    短板测试 · 应用逻辑
    16 型 × 8 个短板 × 8 题 = 1024 题
@@ -4861,13 +5085,18 @@ window.addEventListener('error', function (e) {
         '</div>';
     }).join('');
 
+    var fc = window.charOfType ? window.charOfType(r.code) : null;
+    var nm = fc ? (fc.char.full || fc.char.name) : '';
+    var ncls = nm.length > 18 ? ' xlong' : (nm.length > 9 ? ' long' : '');
+
     return '' +
       '<section class="view result">' +
+        (fc ? '<div class="poster"><img src="' + fc.char.img + '" alt="' + nm + '"></div>' : '') +
         '<div class="result-hero">' +
-          '<span class="kicker">你的短剧人格</span>' +
-          '<div class="hero-code">' + r.code + '</div>' +
-          '<h1 class="hero-drama">《' + t.drama + '》</h1>' +
-          '<div class="hero-name">' + r.name + ' · ' + r.en + '</div>' +
+          '<span class="kicker">你的角色' + (fc ? ' · ' + fc.family.name : '') + '</span>' +
+          (fc ? '<h1 class="poster-name' + ncls + '">' + nm + '</h1>' : '') +
+          '<div class="persona"><span class="persona-code">' + r.code + '</span><span class="persona-name">' + r.name + ' · ' + r.en + '</span></div>' +
+          '<h2 class="hero-drama">《' + t.drama + '》</h2>' +
           '<div class="hero-score"><b>' + r.overall + '</b> / 100 短板暴露度 · ' + r.label + '</div>' +
         '</div>' +
         '<p class="result-msg">' + msg + '</p>' +
@@ -4903,13 +5132,16 @@ window.addEventListener('error', function (e) {
         '</div>';
     }).join('');
 
+    var fc = window.charOfType ? window.charOfType(r.code) : null;
+
     return '' +
       '<section class="view sresult">' +
-        '<span class="kicker">你的短剧人格</span>' +
-        '<div class="sresult-code">' + r.code + '</div>' +
-        '<h1 class="sresult-drama">《' + t.drama + '》</h1>' +
-        '<div class="sresult-name">' + t.name + ' · ' + t.en + '</div>' +
-        '<p class="sresult-sub">24 道题只够定人格。下面 64 道才是正片 —— 每一道都在问你这个类型会在哪里翻车。</p>' +
+        (fc ? '<div class="poster"><img src="' + fc.family.group + '" alt="' + fc.family.name + '"></div>' : '') +
+        '<span class="kicker">你的家族</span>' +
+        (fc ? '<h1 class="poster-name">' + fc.family.name + '</h1>' : '') +
+        '<div class="persona"><span class="persona-code">' + r.code + '</span><span class="persona-name">' + t.name + ' · ' + t.en + '</span></div>' +
+        '<h2 class="sresult-drama">《' + t.drama + '》</h2>' +
+        '<p class="sresult-sub">24 道题只够认出你的家族 —— 下面 64 道，才会揭晓你在家族里的角色。</p>' +
         '<div class="dims">' + dimRows + '</div>' +
         '<div class="actions">' +
           '<button class="btn primary big" data-act="start" data-type="' + r.code + '">继续 · 64 道短板题 <span class="arrow">→</span></button>' +
@@ -5066,6 +5298,17 @@ window.addEventListener('error', function (e) {
     }
   }
 
+  function syncTheme() {
+    var code = null;
+    if (state.view === 'sresult' && state.sresult) code = state.sresult.code;
+    else if (state.view === 'result' && state.result) code = state.result.code;
+    else if (state.view === 'doc') code = state.docCode;
+    else if (state.view === 'lib') code = state.libType;
+    var fc = (code && window.charOfType) ? window.charOfType(code) : null;
+    if (!fc) return;
+    document.body.className += ' fam-' + fc.family.id;
+  }
+
   function render() {
     window.scrollTo(0, 0);
 
@@ -5112,6 +5355,7 @@ window.addEventListener('error', function (e) {
       : state.type;
     document.body.setAttribute('data-group', TYPES[g] ? TYPES[g].group : 'NT');
     syncNav();
+    syncTheme();
   }
 
   /* ---------------- 复制 ---------------- */
