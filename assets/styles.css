@@ -793,3 +793,4 @@ body.fam-plastic{
   .persona-code{font-size:clamp(20px,5.4vw,28px)}
   .persona-name{font-size:12.5px}
 }
+.poster picture{display:block}
