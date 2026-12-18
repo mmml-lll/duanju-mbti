@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0e14'/%3E%3Cpath d='M16 7v12l7 6' stroke='%238f7dff' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='6' r='2.6' fill='%238f7dff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/styles.css?v=20261219a">
+<link rel="stylesheet" href="assets/styles.css?v=20261219b">
 </head>
 <body>
 
@@ -47,6 +47,8 @@
 /* 出错时别沉默：把错误显示在页面底部，方便直接截图反馈 */
 window.addEventListener('error', function (e) {
   try {
+    // 图片在换页时可能被取消/仍在加载，不要把它当成资源缺失弹红条。
+    if (e.target && e.target.tagName === 'IMG') return;
     var msg = e.message;
     if (!msg && e.target && e.target.tagName) {
       msg = '资源没加载出来：' + (e.target.src || e.target.href || e.target.tagName) +
@@ -65,6 +67,6 @@ window.addEventListener('error', function (e) {
   } catch (err) {}
 }, true);
 </script>
-<script defer src="assets/bundle.js?v=20261219a"></script>
+<script defer src="assets/bundle.js?v=20261219b"></script>
 </body>
 </html>
