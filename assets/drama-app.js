@@ -1,4 +1,4 @@
-/* 短剧家族角色测试：16 题认家族，12 题认角色，最后给一篇角色短板小作文。 */
+﻿/* 短剧家族角色测试：16 题认家族，12 题认角色，最后给一篇角色短板小作文。 */
 (function () {
   var D = window.DRAMA;
   if (!D) return;
@@ -7,14 +7,14 @@
   var CHARS = D.chars;
   var MEMBERS = D.familyMembers;
   var FQ = D.familyQuestions;
-  var CQ = D.charQuestions;
   var ESSAYS = D.essays;
   var TINY = window.DRAMA_TINY || {};
   var FAMILY_ORDER = ['tanghulu', 'choupi', 'kuming', 'plastic'];
+  var SCALE = ['完全不像我', '不太像', '一半一半', '比较像', '非常像我'];
 
   var app = document.getElementById('app');
   var resumeBtn = document.getElementById('btn-resume');
-  var storeKey = 'shortdrama.v1';
+  var storeKey = 'shortdrama.v2';
   var preloaded = {};
   var state = {
     view: 'home',
@@ -31,10 +31,14 @@
     return a;
   }
 
+  function charQuestionsFor(famId) {
+    return (D.charQuestions && D.charQuestions[famId]) || [];
+  }
+
   function firstNull(a) {
     if (!a) return -1;
     for (var i = 0; i < a.length; i++) {
-      if (!a[i]) return i;
+      if (a[i] === null || a[i] === undefined) return i;
     }
     return -1;
   }
@@ -43,29 +47,31 @@
     return !!a && a.length > 0 && firstNull(a) === -1;
   }
 
-  function pickWinner(answers, order) {
-    var counts = {};
+  function winnerFor(answers, questions, order) {
+    var sums = {};
     var last = {};
     var i;
-    if (answers) {
-      for (i = 0; i < answers.length; i++) {
+    if (answers && questions) {
+      for (i = 0; i < questions.length; i++) {
         var v = answers[i];
-        if (!v) continue;
-        counts[v] = (counts[v] || 0) + 1;
-        last[v] = i;
+        if (v === null || v === undefined) continue;
+        var target = questions[i] && questions[i].target;
+        if (!target) continue;
+        sums[target] = (sums[target] || 0) + (Number(v) || 0);
+        last[target] = i;
       }
     }
     var best = order && order.length ? order[0] : null;
-    var bestCount = -1;
+    var bestScore = -1;
     var bestLast = -1;
     if (order) {
       for (i = 0; i < order.length; i++) {
         var id = order[i];
-        var c = counts[id] || 0;
+        var s = sums[id] || 0;
         var l = last[id] === undefined ? -1 : last[id];
-        if (c > bestCount || (c === bestCount && l > bestLast)) {
+        if (s > bestScore || (s === bestScore && l > bestLast)) {
           best = id;
-          bestCount = c;
+          bestScore = s;
           bestLast = l;
         }
       }
@@ -124,15 +130,16 @@
   }
 
   function ensureCharState() {
+    var qs = charQuestionsFor(state.family);
     if (state.phase !== 'char') {
-      state.charAnswers = newArray(CQ.length);
+      state.charAnswers = newArray(qs.length);
       state.charId = null;
       state.phase = 'char';
       storeSave('char');
       return;
     }
-    if (!Array.isArray(state.charAnswers) || state.charAnswers.length !== CQ.length) {
-      state.charAnswers = newArray(CQ.length);
+    if (!Array.isArray(state.charAnswers) || state.charAnswers.length !== qs.length) {
+      state.charAnswers = newArray(qs.length);
       storeSave('char');
     }
   }
@@ -152,7 +159,7 @@
       navigate('#/');
       return;
     }
-    state.charAnswers = newArray(CQ.length);
+    state.charAnswers = newArray(charQuestionsFor(state.family).length);
     state.charId = null;
     state.phase = 'char';
     storeSave('char');
@@ -165,7 +172,7 @@
   }
 
   function finalizeFamily(doNavigate) {
-    var winner = pickWinner(state.familyAnswers, FAMILY_ORDER);
+    var winner = winnerFor(state.familyAnswers, FQ, FAMILY_ORDER);
     if (!winner) winner = FAMILY_ORDER[0];
     state.family = winner;
     state.phase = 'familyResult';
@@ -184,7 +191,8 @@
 
   function finalizeChar(doNavigate) {
     var members = MEMBERS[state.family] || [];
-    var winner = pickWinner(state.charAnswers, members);
+    var qs = charQuestionsFor(state.family);
+    var winner = winnerFor(state.charAnswers, qs, members);
     if (!winner) winner = members[0] || null;
     state.charId = winner;
     state.phase = 'done';
@@ -210,8 +218,9 @@
 
   function answerChar(value) {
     if (state.view !== 'char') return;
+    var qs = charQuestionsFor(state.family);
     var i = firstNull(state.charAnswers);
-    if (i < 0) return;
+    if (i < 0 || i >= qs.length) return;
     state.charAnswers[i] = value;
     storeSave('char');
     if (firstNull(state.charAnswers) < 0) finalizeChar(true);
@@ -348,13 +357,6 @@
       '</picture>';
   }
 
-  function pickPicture(src) {
-    return '<picture style="' + tinyStyle(src) + '">' +
-      '<source type="image/webp" srcset="' + xsSrc(src) + '">' +
-      '<img src="' + xsJpg(src) + '" alt="" loading="eager" decoding="async">' +
-      '</picture>';
-  }
-
   /* ---------------- 页面 ---------------- */
 
   function esc(s) {
@@ -366,35 +368,28 @@
   }
 
   function viewHome() {
-    return '<section class="view home">' +
+    return '<section class="view home home-image">' +
+      '<div class="poster home-poster" style="' + tinyStyle('assets/home.webp') + '">' +
+        posterPicture('assets/home.webp', '重生AI短剧之身份揭秘', 1600, 1200, '800px') +
+      '</div>' +
       '<div class="home-hero">' +
         '<span class="kicker">短剧家族角色测试</span>' +
-        '<h1><span class="h1-pre">重生之</span>我的短剧风格</h1>' +
-        '<p class="home-sub">16 道搞怪题，先认出你的短剧家族；<br>再答 12 道，认出家族里的那张图。<br>最后领一篇只属于你的短板小作文。</p>' +
+        '<h1>重生AI短剧之<br>身份揭秘</h1>' +
+        '<p class="home-sub">16 道搞怪自白，先认出你的短剧家族；<br>再答 12 道，认出家族里的那张图。<br>每题选“像不像我”，答完才揭晓。</p>' +
         '<div class="home-cta"><button class="btn primary big" data-act="start">开始测试 <span class="arrow">→</span></button></div>' +
-        '<p class="home-meta">16 题认家族 · 12 题认角色 · 约 2 分钟</p>' +
-        '<div class="home-steps">' +
-          '<div><b>01</b><span>16 题，先认家族</span></div>' +
-          '<div><b>02</b><span>12 题，再认角色</span></div>' +
-          '<div><b>03</b><span>领你的短板小作文</span></div>' +
-        '</div>' +
       '</div>' +
     '</section>';
   }
 
-  function familyPickHtml(f) {
-    return '<button class="pick" type="button" data-pick="' + f.id + '">' +
-      pickPicture(f.group) +
-      '<span class="pick-name">' + esc(f.name) + '</span>' +
-      '<span class="pick-tag">' + esc(f.tag) + '</span>' +
-    '</button>';
-  }
-
-  function charPickHtml(id, c) {
-    return '<button class="pick" type="button" data-pick="' + esc(id) + '">' +
-      pickPicture(c.img) +
-      '<span class="pick-name">' + esc(c.name) + '</span>' +
-    '</button>';
+  function scaleHtml() {
+    var out = '';
+    for (var k = 0; k < SCALE.length; k++) {
+      out += '<button class="opt" type="button" data-scale="' + k + '">' +
+        '<span class="k">' + (k + 1) + '</span>' +
+        '<span class="lab">' + SCALE[k] + '</span>' +
+      '</button>';
+    }
+    return out;
   }
 
   function viewFamilyTest() {
@@ -402,25 +397,19 @@
     if (i < 0) i = FQ.length - 1;
     var q = FQ[i] || FQ[0];
     var pct = Math.round(i / FQ.length * 100);
-    var picks = '';
-    for (var k = 0; k < FAMILY_ORDER.length; k++) {
-      var f = FAMILIES[FAMILY_ORDER[k]];
-      if (!f) continue;
-      picks += familyPickHtml(f);
-    }
     return '<section class="view quiz">' +
       '<div class="quiz-top">' +
-        '<div class="quiz-meta"><span class="chip">认家族</span><span>选出最像你的那个家族</span></div>' +
+        '<div class="quiz-meta"><span class="chip">认家族</span><span>这句自白像不像你</span></div>' +
         '<span class="quiz-count"><b>' + (i + 1) + '</b> / ' + FQ.length + '</span>' +
       '</div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<div class="qcard">' +
         '<div class="qtheme">家族测试 · 第 ' + (i + 1) + ' 题</div>' +
         '<h2 class="qtext">' + esc(q.q) + '</h2>' +
-        '<div class="pickgrid">' + picks + '</div>' +
+        '<div class="opts">' + scaleHtml() + '</div>' +
         '<div class="quiz-foot">' +
           '<button class="backbtn" type="button" data-act="home">退出</button>' +
-          '<span class="hint">点图片，直接下一题</span>' +
+          '<span class="hint">选一个，直接下一题</span>' +
         '</div>' +
       '</div>' +
     '</section>';
@@ -429,30 +418,24 @@
   function viewCharTest() {
     var fam = FAMILIES[state.family];
     if (!fam) return viewHome();
+    var qs = charQuestionsFor(state.family);
     var i = firstNull(state.charAnswers);
-    if (i < 0) i = CQ.length - 1;
-    var q = CQ[i] || CQ[0];
-    var pct = Math.round(i / CQ.length * 100);
-    var ids = MEMBERS[state.family] || [];
-    var picks = '';
-    for (var k = 0; k < ids.length; k++) {
-      var c = CHARS[ids[k]];
-      if (!c) continue;
-      picks += charPickHtml(ids[k], c);
-    }
+    if (i < 0) i = qs.length - 1;
+    var q = qs[i] || qs[0];
+    var pct = Math.round(i / qs.length * 100);
     return '<section class="view quiz">' +
       '<div class="quiz-top">' +
         '<div class="quiz-meta"><span class="chip">认角色</span><span>' + esc(fam.name) + '</span></div>' +
-        '<span class="quiz-count"><b>' + (i + 1) + '</b> / ' + CQ.length + '</span>' +
+        '<span class="quiz-count"><b>' + (i + 1) + '</b> / ' + qs.length + '</span>' +
       '</div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<div class="qcard">' +
         '<div class="qtheme">角色测试 · 第 ' + (i + 1) + ' 题</div>' +
         '<h2 class="qtext">' + esc(q.q) + '</h2>' +
-        '<div class="pickgrid">' + picks + '</div>' +
+        '<div class="opts">' + scaleHtml() + '</div>' +
         '<div class="quiz-foot">' +
           '<button class="backbtn" type="button" data-act="home">退出</button>' +
-          '<span class="hint">选一个家族成员，直接下一题</span>' +
+          '<span class="hint">选一个，直接下一题</span>' +
         '</div>' +
       '</div>' +
     '</section>';
@@ -492,7 +475,6 @@
       '</section>' +
       '<div class="report-cta">' +
         '<button class="btn primary" type="button" data-act="home">重新测一次 <span class="arrow">→</span></button>' +
-        '<span class="report-cta-line">换一批答案，换一张图。</span>' +
       '</div>' +
     '</section>';
   }
@@ -528,30 +510,30 @@
   function render() {
     var view = state.view;
     var html = '';
-    var title = '重生之我的短剧风格 · 短剧家族角色测试';
+    var title = '重生AI短剧之身份揭秘';
     var theme = null;
 
     if (view === 'family') {
       theme = null;
-      title = '认家族 · 我的短剧风格';
+      title = '认家族 · 重生AI短剧';
       html = viewFamilyTest();
     } else if (view === 'char') {
       theme = state.family;
-      title = '认角色 · 我的短剧风格';
+      title = '认角色 · 重生AI短剧';
       html = viewCharTest();
     } else if (view === 'familyResult') {
       theme = state.family;
-      title = (state.family ? FAMILIES[state.family].name : '你的家族') + ' · 我的短剧风格';
+      title = (state.family ? FAMILIES[state.family].name : '你的家族') + ' · 重生AI短剧';
       html = viewFamilyResult();
       preloadFamilyMembers(state.family);
     } else if (view === 'charResult') {
       theme = state.family;
-      title = (state.charId && CHARS[state.charId] ? CHARS[state.charId].name : '你的角色') + ' · 我的短剧风格';
+      title = (state.charId && CHARS[state.charId] ? CHARS[state.charId].name : '你的角色') + ' · 重生AI短剧';
       html = viewCharResult();
       preloadFamilyMembers(state.family);
     } else {
       state.view = 'home';
-      title = '重生之我的短剧风格 · 短剧家族角色测试';
+      title = '重生AI短剧之身份揭秘';
       html = viewHome();
       setTimeout(function () {
         if (state.view === 'home') {
@@ -593,9 +575,9 @@
   }
 
   app.addEventListener('click', function (e) {
-    var pick = closest(e.target, '[data-pick]');
-    if (pick) {
-      var val = pick.getAttribute('data-pick');
+    var opt = closest(e.target, '[data-scale]');
+    if (opt) {
+      var val = parseInt(opt.getAttribute('data-scale'), 10);
       if (state.view === 'family') answerFamily(val);
       else if (state.view === 'char') answerChar(val);
       return;
@@ -613,11 +595,11 @@
   document.addEventListener('keydown', function (e) {
     if (state.view !== 'family' && state.view !== 'char') return;
     var n = parseInt(e.key, 10);
-    if (!n || n < 1 || n > 9) return;
-    var picks = app.querySelectorAll('.pick');
-    if (picks && picks[n - 1]) {
+    if (!n || n < 1 || n > 5) return;
+    var opts = app.querySelectorAll('.opts .opt');
+    if (opts && opts[n - 1]) {
       e.preventDefault();
-      picks[n - 1].click();
+      opts[n - 1].click();
     }
   });
 
