@@ -1,7 +1,7 @@
 {
-  "name": "重生之我的短剧风格",
-  "short_name": "短剧风格",
-  "description": "16 道搞怪题认家族，12 道题认角色，最后看你的短板小作文。",
+  "name": "重生AI短剧之身份揭秘",
+  "short_name": "AI短剧身份",
+  "description": "重生AI短剧之身份揭秘：16 句搞怪自白认家族，12 句再认角色，最后看你的短板小作文。",
   "lang": "zh-CN",
   "start_url": "./index.html",
   "scope": "./",
